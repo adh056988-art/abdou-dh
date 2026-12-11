@@ -60,10 +60,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+      - name: Setup Flutter (git clone)
+        shell: pwsh
+        run: |
+          git clone --depth 1 -b stable https://github.com/flutter/flutter.git C:\flutter
+          echo "C:\flutter\bin" >> $env:GITHUB_PATH
+          flutter --version
 
       - name: Generate Windows files
         run: flutter create . --platforms=windows --org com.almakharja --project-name almakharja_clan
