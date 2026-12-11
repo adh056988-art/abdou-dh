@@ -480,9 +480,9 @@ $("#simRegisterBtn").addEventListener("click", () => {
 });
 
 /* ------------------------- الرابط وكود QR ------------------------- */
-/* روابط عامة على الإنترنت حتى يعمل QR على الهاتف.
-   - عند النشر على GitHub Pages: adh056988-art.github.io/abdou-dh/clan-admin/
-   - أضف رابطاً مخصصاً اختيارياً في config.js: CLAN_PUBLIC_URL */
+/* اللوحة تُنشر في جذر الرابط على GitHub Pages:
+   https://adh056988-art.github.io/abdou-dh/
+   - محلياً (127.0.0.1) يظل QR يشير إلى الرابط العام حتى يعمل على الهاتف. */
 function publicBase() {
   const cfg = window.CLAN_PUBLIC_URL || window.CLAN_CLOUD_CONFIG && window.CLAN_CLOUD_CONFIG.publicUrl || "";
   if (cfg) return String(cfg).replace(/\/$/, "");
@@ -491,14 +491,10 @@ function publicBase() {
   return "https://adh056988-art.github.io/abdou-dh";
 }
 function adminUrl() {
-  const base = publicBase();
-  return /github\.io$|github\.io\//.test(base) || base.includes("github.io")
-    ? base.replace(/\/?$/, "") + (base.endsWith("/clan-admin") ? "/" : "/clan-admin/")
-    : base + "/clan-admin/";
+  return publicBase().replace(/\/?$/, "") + "/";
 }
 function memberAppUrl() {
-  const base = publicBase();
-  return base.endsWith("/clan-admin") ? base.slice(0, -11) + "/" : base + "/";
+  return "https://github.com/adh056988-art/abdou-dh/releases";
 }
 let qrTarget = "admin";
 function qrImageUrl(target) {
