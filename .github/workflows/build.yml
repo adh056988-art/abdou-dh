@@ -164,6 +164,12 @@ jobs:
         run: |
           cd dist && zip -r almakharja-web.zip web
 
+      - name: Collect Android files
+        run: |
+          find dist -name '*.apk' -exec cp {} dist/ \;
+          find dist -name '*.aab' -exec cp {} dist/ \;
+          ls -R dist | head -40
+
       - name: Create or update release
         uses: softprops/action-gh-release@v2
         with:
