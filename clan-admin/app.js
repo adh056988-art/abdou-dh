@@ -480,15 +480,29 @@ $("#simRegisterBtn").addEventListener("click", () => {
 });
 
 /* ------------------------- الرابط وكود QR ------------------------- */
-function adminUrl() { return location.href.split("#")[0]; }
+/* روابط عامة على الإنترنت حتى يعمل QR على الهاتف.
+   - عند النشر على GitHub Pages: adh056988-art.github.io/abdou-dh/clan-admin/
+   - أضف رابطاً مخصصاً اختيارياً في config.js: CLAN_PUBLIC_URL */
+function publicBase() {
+  const cfg = window.CLAN_PUBLIC_URL || window.CLAN_CLOUD_CONFIG && window.CLAN_CLOUD_CONFIG.publicUrl || "";
+  if (cfg) return String(cfg).replace(/\/$/, "");
+  const h = location.hostname;
+  if (h && h !== "127.0.0.1" && h !== "localhost") return location.origin;
+  return "https://adh056988-art.github.io/abdou-dh";
+}
+function adminUrl() {
+  const base = publicBase();
+  return /github\.io$|github\.io\//.test(base) || base.includes("github.io")
+    ? base.replace(/\/?$/, "") + (base.endsWith("/clan-admin") ? "/" : "/clan-admin/")
+    : base + "/clan-admin/";
+}
 function memberAppUrl() {
-  const u = new URL(adminUrl());
-  u.pathname = u.pathname.replace(/clan-admin\/?$/, "") + "almakharja_app/lib/main.dart";
-  return "تطبيق Flutter: شغّل نسخة الويب أو حمّل APK من صفحة Releases في GitHub";
+  const base = publicBase();
+  return base.endsWith("/clan-admin") ? base.slice(0, -11) + "/" : base + "/";
 }
 let qrTarget = "admin";
 function qrImageUrl(target) {
-  const dest = target === "app" ? adminUrl() : adminUrl();
+  const dest = target === "app" ? memberAppUrl() : adminUrl();
   return "https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=8&color=123E45&bgcolor=ffffff&data=" + encodeURIComponent(dest);
 }
 function renderAccess() {

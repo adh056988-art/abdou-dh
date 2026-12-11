@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   android:
@@ -119,6 +121,22 @@ jobs:
           path: build/web
           if-no-files-found: error
 
+  pages:
+    name: Publish admin panel (GitHub Pages)
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'clan-admin'
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
   release:
     name: Publish release
     needs: [android, windows, web]
@@ -161,5 +179,7 @@ jobs:
             - `app-release.aab` نسخة جوجل بلاي
             - `almakharja-windows.zip` نسخة ويندوز (فك الضغط ثم شغّل almakharja_clan.exe)
             - `almakharja-web.zip` نسخة الويب
+            
+            رابط اللوحة وكود QR يعملان على الهاتف بعد نجاح النشر: https://adh056988-art.github.io/abdou-dh/clan-admin/
           draft: false
           prerelease: false

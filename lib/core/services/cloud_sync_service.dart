@@ -272,4 +272,46 @@ class CloudSyncService {
         .map((rows) =>
             rows.isEmpty ? null : RemoteAppConfig.fromJson(rows.first));
   }
+
+  /// بثّ حي لصور الوسط: أي تغيير في اللوحة يصل التطبيق فوراً.
+  Stream<List<RemoteMedia>> watchMedia() {
+    if (!isSupabase) return const Stream<List<RemoteMedia>>.empty();
+    return _supabase!
+        .from('media')
+        .stream(primaryKey: <String>['id'])
+        .order('sort_order')
+        .map((rows) => rows.map(RemoteMedia.fromSupabase).toList());
+  }
+
+  /// نشر الإعدادات من داخل التطبيق إلى السحابة.
+  /// بعدها يقرأها كل من عنده التطبيق ويتحدّث تلقائياً.
+  Future<bool> publishConfig(RemoteAppConfig config) async {
+    if (!cloudEnabled) return false;
+    try {
+      await init();
+      final Map<String, dynamic> payload = config.toJson()
+        ..remove('updated_at');
+      payload['updated_at'] = DateTime.now().toUtc().toIso8601String();
+      if (isSupabase) {
+        await _supabase!.from('app_config').upsert(
+          <String, dynamic>{'id': 'main', ...payload},
+          onConflict: 'id',
+        );
+        return true;
+      }
+      if (isFirebase) {
+        final uri = Uri.parse(
+            '${CloudConfig.firebaseDatabaseURL.replaceAll(RegExp(r'/$'), '')}/app_config/main.json');
+        final res = await http.put(
+          uri,
+          headers: const <String, String>{'Content-Type': 'application/json'},
+          body: jsonEncode(payload),
+        );
+        return res.statusCode >= 200 && res.statusCode < 300;
+      }
+    } catch (_) {
+      return false;
+    }
+    return false;
+  }
 }

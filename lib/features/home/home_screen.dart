@@ -13,6 +13,7 @@ import '../../data/clan_data.dart';
 import '../council/council_screen.dart';
 import '../heritage/heritage_screen.dart';
 import '../programs/programs_screen.dart';
+import '../settings/settings_screen.dart';
 import '../tour/tour_screen.dart';
 import 'history_screen.dart';
 
@@ -276,6 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHeader(double width) {
+    final AppState appState = context.watch<AppState>();
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.headerGradient),
       child: Column(
@@ -349,6 +351,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         icon: const Icon(
                           Icons.groups_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'الإعدادات',
+                        onPressed: () => _open(const SettingsScreen()),
+                        icon: const Icon(
+                          Icons.settings_outlined,
                           color: Colors.white,
                         ),
                       ),
@@ -531,6 +541,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildNews() {
+    final AppState appState = context.watch<AppState>();
     return Column(
       children: [
         for (final NewsItem item in ClanData.news)
