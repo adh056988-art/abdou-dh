@@ -225,7 +225,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
     final int columns = width < 600 ? 2 : 3;
-    final AppState appState = context.watch<AppState>();
 
     return Column(
       children: [

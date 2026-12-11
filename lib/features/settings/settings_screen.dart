@@ -16,6 +16,10 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  static const String _appDownloadUrl =
+      'https://github.com/adh056988-art/abdou-dh/releases';
+  static const String _adminPanelUrl =
+      'https://adh056988-art.github.io/abdou-dh/clan-admin/';
   late final TextEditingController _title;
   late final TextEditingController _subtitle;
   late final TextEditingController _heroTitle;
@@ -291,6 +295,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 12),
                   _field('رابط أيقونة التطبيق', _iconUrl),
                   _field('رابط صورة الافتتاح', _splashUrl),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppCard(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'روابط التطبيق',
+                    style: GoogleFonts.cairo(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.teal,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'شارك هذا الرابط مع الأعضاء لتحميل التطبيق من GitHub:',
+                    style: GoogleFonts.cairo(fontSize: 12.5, color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 6),
+                  SelectableText(
+                    _appDownloadUrl,
+                    style: GoogleFonts.cairo(fontSize: 13, color: AppColors.teal),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'رابط لوحة تحكم المدير (QR يعمل من الهاتف):',
+                    style: GoogleFonts.cairo(fontSize: 12.5, color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 6),
+                  SelectableText(
+                    _adminPanelUrl,
+                    style: GoogleFonts.cairo(fontSize: 13, color: AppColors.teal),
+                  ),
                 ],
               ),
             ),
