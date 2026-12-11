@@ -1,0 +1,156 @@
+name: Build Al-Makharja App
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android (APK + AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android files
+        run: flutter create . --platforms=android --org com.almakharja --project-name almakharja_clan
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        run: flutter test
+
+      - name: Build APK (release)
+        run: flutter build apk --release
+
+      - name: Build AAB (release)
+        run: flutter build appbundle --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  windows:
+    name: Windows (EXE)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Windows files
+        run: flutter create . --platforms=windows --org com.almakharja --project-name almakharja_clan
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build Windows (release)
+        run: flutter build windows --release
+
+      - name: Zip Windows build
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath build/almakharja-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: build/almakharja-windows.zip
+          if-no-files-found: error
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Web files
+        run: flutter create . --platforms=web --org com.almakharja --project-name almakharja_clan
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build Web (release)
+        run: flutter build web --release --base-href /
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-release
+          path: build/web
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [android, windows, web]
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-release
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-release
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-release
+          path: dist/web
+
+      - name: Pack web build
+        run: |
+          cd dist && zip -r almakharja-web.zip web
+
+      - name: Create or update release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('بناء رقم {0}', github.run_number) }}
+          files: |
+            dist/app-release.apk
+            dist/app-release.aab
+            dist/almakharja-windows.zip
+            dist/almakharja-web.zip
+          generate_release_notes: true
+          body: |
+            ملفات جاهزة للتحميل:
+            - `app-release.apk` تطبيق أندرويد
+            - `app-release.aab` نسخة جوجل بلاي
+            - `almakharja-windows.zip` نسخة ويندوز (فك الضغط ثم شغّل almakharja_clan.exe)
+            - `almakharja-web.zip` نسخة الويب
+          draft: false
+          prerelease: false

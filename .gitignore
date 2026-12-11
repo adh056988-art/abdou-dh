@@ -1,0 +1,24 @@
+# ملفات أندرويد وويندوز يمكن توليدها بالأمر: flutter create .
+# نستثني مجلدات البناء والملفات المحلية
+
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+windows/flutter/ephemeral/
+macos/Flutter/ephemeral/
+ios/Flutter/ephemeral/
+web/.dart_tool/
+.DS_Store
+Thumbs.db
