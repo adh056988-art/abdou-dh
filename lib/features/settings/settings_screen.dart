@@ -19,7 +19,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   static const String _appDownloadUrl =
       'https://github.com/adh056988-art/abdou-dh/releases';
   static const String _adminPanelUrl =
-      'https://adh056988-art.github.io/abdou-dh/clan-admin/';
+      'https://adh056988-art.github.io/abdou-dh/';
   late final TextEditingController _title;
   late final TextEditingController _subtitle;
   late final TextEditingController _heroTitle;

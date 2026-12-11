@@ -170,8 +170,8 @@ jobs:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
           name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('بناء رقم {0}', github.run_number) }}
           files: |
-            dist/app-release.apk
-            dist/app-release.aab
+            dist/*.apk
+            dist/*.aab
             dist/almakharja-windows.zip
             dist/almakharja-web.zip
           generate_release_notes: true
@@ -182,6 +182,6 @@ jobs:
             - `almakharja-windows.zip` نسخة ويندوز (فك الضغط ثم شغّل almakharja_clan.exe)
             - `almakharja-web.zip` نسخة الويب
             
-            رابط اللوحة وكود QR يعملان على الهاتف بعد نجاح النشر: https://adh056988-art.github.io/abdou-dh/clan-admin/
+            رابط لوحة التحكم (يعمل على الهاتف): https://adh056988-art.github.io/abdou-dh/
           draft: false
           prerelease: false
