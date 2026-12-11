@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/models/models.dart';
+import '../../core/services/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/heritage_pattern.dart';
@@ -222,6 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
     final int columns = width < 600 ? 2 : 3;
+    final AppState appState = context.watch<AppState>();
 
     return Column(
       children: [
@@ -294,10 +297,23 @@ class _HomeScreenState extends State<HomeScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.gold, width: 2),
                         ),
-                        child: const Icon(
-                          Icons.mosque,
-                          color: AppColors.teal,
-                          size: 24,
+                        child: ClipOval(
+                          child: appState.iconUrl != null &&
+                                  appState.iconUrl!.isNotEmpty
+                              ? Image.network(
+                                  appState.iconUrl!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.mosque,
+                                    color: AppColors.teal,
+                                    size: 24,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.mosque,
+                                  color: AppColors.teal,
+                                  size: 24,
+                                ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -306,7 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              ClanData.appName,
+                              appState.appTitle,
                               style: GoogleFonts.cairo(
                                 color: Colors.white,
                                 fontSize: 17,
@@ -314,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Text(
-                              ClanData.appTagline,
+                              appState.appSubtitle,
                               style: GoogleFonts.cairo(
                                 color: AppColors.goldSoft,
                                 fontSize: 11.5,
@@ -381,16 +397,38 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHero() {
+    final AppState appState = context.read<AppState>();
+    final String? remoteHero = appState.remoteMedia
+        .where((m) => m.kind == 'hero' && m.url.isNotEmpty)
+        .map((m) => m.url)
+        .firstOrNull;
+    final Widget heroImage;
+    if (remoteHero != null) {
+      heroImage = Image.network(
+        remoteHero,
+        height: 210,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Image.asset(
+          'assets/images/hero_tajnint.jpg',
+          height: 210,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        ),
+      );
+    } else {
+      heroImage = Image.asset(
+        'assets/images/hero_tajnint.jpg',
+        height: 210,
+        width: double.infinity,
+        fit: BoxFit.cover,
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Stack(
         children: [
-          Image.asset(
-            'assets/images/hero_tajnint.jpg',
-            height: 210,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          ),
+          heroImage,
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -415,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ClanData.heroTitle,
+                  appState.heroTitle,
                   style: GoogleFonts.cairo(
                     color: Colors.white,
                     fontSize: 18,
@@ -425,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'تجنينت - العطف، غرداية',
+                  appState.heroSubtitle,
                   style: GoogleFonts.cairo(
                     color: AppColors.goldSoft,
                     fontSize: 12,
@@ -568,7 +606,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                ClanData.townIntro,
+                appState.remoteConfig?.townIntro ?? ClanData.townIntro,
                 style: GoogleFonts.cairo(
                   fontSize: 12.5,
                   height: 1.9,

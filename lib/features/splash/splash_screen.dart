@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/services/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/heritage_pattern.dart';
 import '../shell/app_shell.dart';
@@ -44,6 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppState appState = context.watch<AppState>();
     return Scaffold(
       backgroundColor: AppColors.teal,
       body: Column(
@@ -69,15 +72,28 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.mosque,
-                      size: 56,
-                      color: AppColors.teal,
+                    child: ClipOval(
+                      child: appState.splashUrl != null &&
+                              appState.splashUrl!.isNotEmpty
+                          ? Image.network(
+                              appState.splashUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.mosque,
+                                size: 56,
+                                color: AppColors.teal,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.mosque,
+                              size: 56,
+                              color: AppColors.teal,
+                            ),
                     ),
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'عشيرة المخارجة - تجنينت',
+                    appState.appTitle,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: 24,
@@ -87,7 +103,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'تطبيق التواصل والذاكرة والتراث',
+                    appState.appSubtitle,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.cairo(
                       fontSize: 14,

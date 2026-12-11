@@ -65,6 +65,24 @@ class _TourScreenState extends State<TourScreen> {
   }
 
   Widget _buildMapColumn() {
+    final AppState appState = context.watch<AppState>();
+    final String? remoteTour = appState.remoteMedia
+        .where((m) => m.kind == 'tour' && m.url.isNotEmpty)
+        .map((m) => m.url)
+        .firstOrNull;
+    final Widget mapImage = remoteTour != null
+        ? Image.network(
+            remoteTour,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Image.asset(
+              'assets/images/tajnint_map.jpg',
+              fit: BoxFit.cover,
+            ),
+          )
+        : Image.asset(
+            'assets/images/tajnint_map.jpg',
+            fit: BoxFit.cover,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -89,10 +107,7 @@ class _TourScreenState extends State<TourScreen> {
                 return Stack(
                   children: [
                     Positioned.fill(
-                      child: Image.asset(
-                        'assets/images/tajnint_map.jpg',
-                        fit: BoxFit.cover,
-                      ),
+                      child: mapImage,
                     ),
                     for (final Landmark item in ClanData.landmarks)
                       Positioned(
