@@ -64,8 +64,15 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 -b stable https://github.com/flutter/flutter.git C:\flutter
+          $env:PATH = "C:\flutter\bin;$env:PATH"
           echo "C:\flutter\bin" >> $env:GITHUB_PATH
           flutter --version
+
+      - name: Enable Windows desktop
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\flutter\bin;$env:PATH"
+          flutter config --enable-windows-desktop
 
       - name: Generate Windows files
         run: flutter create . --platforms=windows --org com.almakharja --project-name almakharja_clan

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم مدير عشيرة المخارجة - تجنينت</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231A535C'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23C8963E'>م</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-pattern" aria-hidden="true"></div>
+
+<div id="app" class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark">م</div>
+      <div>
+        <strong id="brandTitle">عشيرة المخارجة - تجنينت</strong>
+        <span>لوحة تحكم المدير</span>
+      </div>
+      <button class="icon-btn only-mobile" id="closeSidebar" aria-label="إغلاق القائمة">✕</button>
+    </div>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-page="dashboard"><span>📊</span> الإحصائيات المباشرة <b class="badge hidden" id="navNewBadge">0</b></button>
+      <button class="nav-btn" data-page="branding"><span>🎨</span> صورة التطبيق والعنوان</button>
+      <button class="nav-btn" data-page="images"><span>🖼️</span> الصور التوضيحية</button>
+      <button class="nav-btn" data-page="content"><span>✏️</span> تعديل النصوص</button>
+      <button class="nav-btn" data-page="members"><span>👥</span> الأعضاء المسجلون</button>
+      <button class="nav-btn" data-page="access"><span>🔗</span> الرابط وكود QR</button>
+      <button class="nav-btn" data-page="cloud"><span>☁️</span> قاعدة البيانات السحابية</button>
+    </nav>
+    <div class="side-foot">
+      <div class="cloud-status" id="cloudStatus">
+        <i class="dot amber"></i>
+        <div><strong>وضع محلي تجريبي</strong><small id="cloudStatusText">فعّل السحابة من تبويب قاعدة البيانات</small></div>
+      </div>
+      <p class="side-note">العطف • وادي مزاب • غرداية</p>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="openSidebar" aria-label="فتح القائمة">☰</button>
+      <div class="topbar-title">
+        <h1 id="pageTitle">الإحصائيات المباشرة</h1>
+        <p id="pageSub">نظرة حية على أعضاء العشيرة وزوار التطبيق</p>
+      </div>
+      <div class="top-actions">
+        <span class="live-pill"><i class="dot green pulse"></i> مباشر</span>
+        <button class="btn ghost" id="simRegisterBtn" title="محاكاة تسجيل عضو جديد">+ محاكاة عضو جديد</button>
+        <div class="admin-chip"><span class="avatar">م</span><div><strong>مدير العشيرة</strong><small>Admin</small></div></div>
+      </div>
+    </header>
+
+    <div id="toastWrap" class="toast-wrap"></div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="page active" data-page-panel="dashboard">
+      <div class="kpis">
+        <article class="kpi teal"><span class="kpi-icon">👥</span><div><small>إجمالي الأعضاء المسجلين</small><strong id="kpiMembers">0</strong><em id="kpiMembersSub">—</em></div></article>
+        <article class="kpi gold"><span class="kpi-icon">🟢</span><div><small>المتصلون حالياً</small><strong id="kpiOnline">0</strong><em id="kpiOnlineSub">مسجل الدخول الآن</em></div></article>
+        <article class="kpi sand"><span class="kpi-icon">👣</span><div><small>إجمالي الزوار والجلسات</small><strong id="kpiVisitors">0</strong><em id="kpiVisitorsSub">نشاط الأسبوع</em></div></article>
+        <article class="kpi slate"><span class="kpi-icon">🆕</span><div><small>تسجيلات جديدة اليوم</small><strong id="kpiNew">0</strong><em id="kpiNewSub">بانتظار المراجعة</em></div></article>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div><h2>أحدث التسجيلات</h2><p>تظهر هنا فور تسجيل أي عضو في التطبيق</p></div>
+            <button class="btn small" data-goto="members">عرض الكل</button>
+          </div>
+          <ul class="feed" id="newFeed"></ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div><h2>نشاط الزوار</h2><p>آخر 7 أيام — جلسات التطبيق</p></div>
+            <span class="chip" id="activityTotalChip">—</span>
+          </div>
+          <div class="bars" id="activityBars"></div>
+          <div class="online-now">
+            <h3>مسجل الدخول الآن</h3>
+            <ul class="mini-list" id="onlineList"></ul>
+          </div>
+        </article>
+      </div>
+
+      <article class="card preview-card">
+        <div class="card-head">
+          <div><h2>معاينة التطبيق الآن</h2><p>هكذا يرى الأعضاء التطبيق بعد أي تعديل من هذه اللوحة</p></div>
+          <span class="chip live-chip"><i class="dot green"></i> مزامنة حية</span>
+        </div>
+        <div class="preview-layout">
+          <div class="phone" id="phonePreview">
+            <div class="phone-notch"></div>
+            <div class="phone-head">
+              <div class="phone-brand">
+                <img id="pvIcon" alt="صورة التطبيق">
+                <div><strong id="pvTitle">عشيرة المخارجة - تجنينت</strong><small id="pvSubtitle">تطبيق التواصل والذاكرة والتراث</small></div>
+              </div>
+              <span class="bell">🔔</span>
+            </div>
+            <img class="phone-hero" id="pvHero" alt="صورة رئيسية">
+            <div class="phone-body">
+              <h3 id="pvHeroTitle">أهلاً بكم في تطبيق عشيرة المخارجة (تجنينت)</h3>
+              <p id="pvHeroSubtitle">ذاكرة العشيرة، عائلاتها، مجلسها، وتاريخ وادي مزاب في مكان واحد.</p>
+              <div class="phone-actions"><span>🏛️ الجولة</span><span>📋 البرامج</span><span>👥 المجلس</span></div>
+              <div class="phone-tabs"><span class="on">⌂ الرئيسية</span><span>🧭 الجولة</span><span>👥 حسابي</span></div>
+            </div>
+          </div>
+          <div class="preview-notes">
+            <h3>كيف تصل التعديلات إلى التطبيق؟</h3>
+            <ol>
+              <li>عدّل أي نص أو صورة هنا واضغط <strong>نشر</strong>.</li>
+              <li>تُحفظ التعديلات في قاعدة البيانات السحابية فوراً.</li>
+              <li>يقرأ تطبيق Flutter أحدث نسخة عند فتحه (وفي الحال عند تفعيل السحابة).</li>
+            </ol>
+            <button class="btn" data-goto="branding">جرّب تغيير العنوان</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ BRANDING ============ -->
+    <section class="page" data-page-panel="branding">
+      <article class="card">
+        <div class="card-head"><div><h2>العنوان الرئيسي في أعلى التطبيق</h2><p>يُغيّر العنوان والعنوان الفرعي أعلى شاشة التطبيق فور النشر</p></div></div>
+        <form id="brandingForm" class="form-grid">
+          <label class="field grow"><span>العنوان الرئيسي (أعلى التطبيق)</span><input id="inTitle" type="text" placeholder="عشيرة المخارجة - تجنينت"></label>
+          <label class="field grow"><span>العنوان الفرعي</span><input id="inSubtitle" type="text" placeholder="تطبيق التواصل والذاكرة والتراث"></label>
+          <label class="field"><span>اسم مختصر يظهر في الأيقونة</span><input id="inShortName" type="text" maxlength="2" placeholder="م"></label>
+          <div class="form-actions"><button class="btn" type="submit">🚀 نشر العنوان في التطبيق</button></div>
+        </form>
+      </article>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-head"><div><h2>صورة التطبيق الخارجية (أيقونة)</h2><p>ارفع صورة مربعة — تظهر هنا بمقاسات الأيقونة على الهاتف</p></div></div>
+          <div class="icon-lab">
+            <div class="icon-sizes">
+              <figure><img id="iconPrevLg" alt="أيقونة كبيرة"><figcaption>180px</figcaption></figure>
+              <figure><img id="iconPrevMd" alt="أيقونة متوسطة"><figcaption>120px</figcaption></figure>
+              <figure><img id="iconPrevSm" alt="أيقونة صغيرة"><figcaption>60px</figcaption></figure>
+            </div>
+            <div class="upload-box">
+              <label class="drop" for="iconInput">
+                <span class="drop-icon">⬆️</span>
+                <strong>اسحب صورة أو انقر للرفع</strong>
+                <small>PNG أو JPG مربعة — يُفضّل 1024×1024</small>
+              </label>
+              <input type="file" id="iconInput" accept="image/*" hidden>
+              <label class="field"><span>أو الصق رابط صورة</span><input id="iconUrl" type="url" placeholder="https://…/icon.png"></label>
+              <div class="row-gap">
+                <button class="btn small" id="applyIconUrl">تطبيق الرابط</button>
+                <button class="btn small ghost" id="resetIcon">استعادة الافتراضية</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>صورة شاشة الافتتاح (Splash)</h2><p>البنر الذي يظهر عند فتح التطبيق</p></div></div>
+          <img id="splashPrev" class="banner-prev" alt="لافتة الافتتاح">
+          <div class="upload-box">
+            <label class="drop" for="splashInput"><span class="drop-icon">🖼️</span><strong>ارفع صورة الافتتاح</strong><small>أفقية واسعة — بانوراما تجنينت مثلاً</small></label>
+            <input type="file" id="splashInput" accept="image/*" hidden>
+            <label class="field"><span>أو الصق رابط صورة</span><input id="splashUrl" type="url" placeholder="https://…/splash.jpg"></label>
+            <div class="row-gap"><button class="btn small" id="applySplashUrl">تطبيق الرابط</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ IMAGES ============ -->
+    <section class="page" data-page-panel="images">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>الصور التوضيحية في وسط التطبيق</h2><p>البنرات المركزية وبطاقات الجولة والبرامج — أعد ترتيبها بالأسهم</p></div>
+          <button class="btn small" id="addImageBtn">+ صورة جديدة</button>
+        </div>
+        <div class="img-grid" id="imageGrid"></div>
+      </article>
+    </section>
+
+    <!-- ============ CONTENT ============ -->
+    <section class="page" data-page-panel="content">
+      <article class="card">
+        <div class="card-head"><div><h2>محرر النصوص والمحتوى</h2><p>عدّل أي نص في التطبيق وانشره مباشرة دون لمس الكود</p></div><span class="chip" id="contentDirtyChip">كل التعديلات منشورة</span></div>
+        <form id="contentForm" class="content-form"></form>
+        <div class="form-actions"><button class="btn" id="publishContentBtn" type="button">🚀 نشر كل النصوص في التطبيق</button></div>
+      </article>
+    </section>
+
+    <!-- ============ MEMBERS ============ -->
+    <section class="page" data-page-panel="members">
+      <article class="card">
+        <div class="card-head wrap">
+          <div><h2>سجل الأعضاء المسجلين والمتصلين</h2><p id="membersCountText">—</p></div>
+          <div class="filters">
+            <input id="memberSearch" type="search" placeholder="🔎 ابحث بالاسم أو الهاتف أو الفرع…">
+            <select id="memberFilterStatus">
+              <option value="all">كل الحالات</option>
+              <option value="online">متصل الآن</option>
+              <option value="pending">بانتظار الاعتماد</option>
+              <option value="approved">معتمد</option>
+              <option value="new">تسجيلات اليوم</option>
+            </select>
+            <select id="memberFilterBranch">
+              <option value="all">كل الفروع</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="members-table">
+            <thead><tr><th>العضو</th><th>الفرع العائلي</th><th>الدور</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>آخر ظهور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="membersBody"></tbody>
+          </table>
+        </div>
+        <p class="empty hidden" id="membersEmpty">لا توجد نتائج مطابقة للبحث.</p>
+      </article>
+    </section>
+
+    <!-- ============ ACCESS ============ -->
+    <section class="page" data-page-panel="access">
+      <div class="grid-2">
+        <article class="card qr-card">
+          <div class="card-head"><div><h2>كود QR للوحة التحكم</h2><p>امسحه من أي هاتف لفتح هذه اللوحة مباشرة</p></div></div>
+          <div class="qr-box"><img id="qrImg" alt="كود QR لرابط اللوحة"><strong id="qrLabel">لوحة تحكم عشيرة المخارجة</strong></div>
+          <div class="row-gap center">
+            <button class="btn small" id="downloadQrBtn">⬇️ تحميل الكود QR</button>
+            <button class="btn small ghost" id="regenQrBtn">↻ إعادة الإنشاء</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><h2>الرابط المباشر المستقل</h2><p>هذه اللوحة صفحة مستقلة تماماً عن تطبيق الأعضاء — رابطها الخاص بها</p></div></div>
+          <label class="field"><span>رابط لوحة التحكم (انسخه أو شاركه)</span>
+            <div class="copy-row"><input id="directUrl" type="text" readonly><button class="btn small" id="copyUrlBtn" type="button">نسخ الرابط</button></div>
+          </label>
+          <label class="field"><span>رابط تطبيق الأعضاء (الويب)</span>
+            <div class="copy-row"><input id="appUrl" type="text" readonly><button class="btn small ghost" id="copyAppUrlBtn" type="button">نسخ</button></div>
+          </label>
+          <div class="qr-target">
+            <span>الكود QR يشير إلى:</span>
+            <div class="seg">
+              <button class="seg-btn active" data-qr-target="admin">لوحة التحكم</button>
+              <button class="seg-btn" data-qr-target="app">تطبيق الأعضاء</button>
+            </div>
+          </div>
+          <ul class="tips">
+            <li>📱 امسح الكود بهاتفك لفتح اللوحة على الجوال.</li>
+            <li>🔒 اللوحة مخصصة للمدير فقط — لا تظهر روابطها داخل تطبيق الأعضاء.</li>
+            <li>☁️ عند ربط السحابة ستصل تسجيلات الأعضاء الجدد هنا لحظياً.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ CLOUD ============ -->
+    <section class="page" data-page-panel="cloud">
+      <article class="card">
+        <div class="card-head"><div><h2>قاعدة البيانات السحابية المشتركة</h2><p>اربط Supabase أو Firebase مرة واحدة — بعدها تتزامن اللوحة والتطبيق لحظياً</p></div><span class="chip" id="cloudChip">محلي الآن</span></div>
+
+        <div class="seg big">
+          <button class="seg-btn active" data-provider="off">بدون سحابة (تجريبي محلي)</button>
+          <button class="seg-btn" data-provider="supabase">Supabase</button>
+          <button class="seg-btn" data-provider="firebase">Firebase</button>
+        </div>
+
+        <div class="cloud-panels">
+          <div class="cloud-panel" data-cloud-panel="off">
+            <p>تعمل اللوحة الآن ببيانات تجريبية على جهازك. كل تعديل يُحفظ هنا. لتفعيل المزامنة الحية مع التطبيق، اختر Supabase أو Firebase وأدخل بيانات مشروعك.</p>
+          </div>
+          <form class="cloud-panel hidden" data-cloud-panel="supabase" id="supabaseForm">
+            <label class="field"><span>Project URL</span><input id="sbUrl" type="url" placeholder="https://xxxx.supabase.co"></label>
+            <label class="field"><span>Anon Public Key</span><input id="sbKey" type="text" placeholder="eyJ…"></label>
+            <p class="hint">أنشئ الجداول من سكربت <code>supabase/schema.sql</code> المرفق في المشروع، ثم فعّل التفعيل.</p>
+            <button class="btn" type="submit">🔌 ربط Supabase وتفعيل المزامنة</button>
+          </form>
+          <form class="cloud-panel hidden" data-cloud-panel="firebase" id="firebaseForm">
+            <label class="field"><span>Firebase API Key</span><input id="fbKey" type="text" placeholder="AIza…"></label>
+            <label class="field"><span>Project ID</span><input id="fbProject" type="text" placeholder="almakharja-app"></label>
+            <label class="field"><span>Database URL (Realtime DB)</span><input id="fbUrl" type="url" placeholder="https://xxxx-default-rtdb.firebaseio.com"></label>
+            <p class="hint">أو Firestore: ستُستخدم نفس المجموعات <code>app_config</code> و<code>members</code> و<code>media</code> الموضحة في <code>README.md</code>.</p>
+            <button class="btn" type="submit">🔌 ربط Firebase وتفعيل المزامنة</button>
+          </form>
+        </div>
+
+        <div class="cloud-actions">
+          <button class="btn ghost" id="disconnectCloudBtn">قطع الاتصال والعودة للمحلي</button>
+          <button class="btn ghost" id="exportJsonBtn">⬇️ تصدير كل البيانات JSON</button>
+        </div>
+        <pre class="schema-view" dir="ltr">// Tables / collections created automatically (see supabase/schema.sql)
+app_config  (id=main)  title, subtitle, short_name, icon_url, splash_url, hero_title, hero_subtitle, announcement, updated_at
+media       (id, url, title, kind, sort_order, updated_at)
+members     (id, name, branch, role, phone, status, created_at, last_seen_at, online)
+stats       (visitors, sessions, updated_at)</pre>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><div><h2>سجل المزامنة</h2><p>آخر عمليات النشر إلى التطبيق</p></div></div>
+        <ul class="sync-log" id="syncLog"></ul>
+      </article>
+    </section>
+
+    <footer class="foot">لوحة تحكم مدير عشيرة المخارجة - تجنينت (العطف) • وادي مزاب • كل التعديلات تنعكس في التطبيق فور النشر</footer>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
